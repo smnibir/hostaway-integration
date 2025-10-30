@@ -1,0 +1,21 @@
+/**
+ * Hostaway Integration - Admin Styles
+ */
+
+.hostaway-settings-wrap {
+    max-width: 1200px;
+}
+
+.hostaway-settings-section {
+    background: #fff;
+    padding: 20px;
+    margin: 20px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.hostaway-settings-section h2 {
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ddd;
+}

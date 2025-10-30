@@ -1,0 +1,1558 @@
+/**
+ * Hostaway Integration - Frontend Styles
+ */
+
+/* ===== Search Form ===== */
+.hostaway-search-form {
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.hostaway-search-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    align-items: end;
+}
+
+.hostaway-search-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.hostaway-search-field input[type="text"],
+.hostaway-search-field select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.hostaway-guests-selector {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.hostaway-guests-btn {
+    background: #f5f5f5;
+    border: none;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.hostaway-guests-selector input {
+    border: none;
+    text-align: center;
+    width: 60px;
+    padding: 12px 0;
+}
+
+.hostaway-search-btn {
+    background: #8B4513;
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    width: 100%;
+}
+
+.hostaway-search-btn:hover {
+    background: #654321;
+}
+
+/* ===== Properties Archive ===== */
+.hostaway-properties-archive {
+    padding: 20px 0;
+}
+
+.hostaway-filter-controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.hostaway-filter-btn,
+.hostaway-map-toggle,
+.hostaway-reset-btn {
+    padding: 10px 20px;
+    border: 1px solid #ddd;
+    background: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.hostaway-filter-btn:hover,
+.hostaway-map-toggle:hover,
+.hostaway-reset-btn:hover {
+    background: #f5f5f5;
+}
+
+/* Filter Modal */
+.hostaway-filter-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+.hostaway-filter-modal.active {
+    display: block;
+}
+
+.hostaway-filter-modal-content {
+    background: #fff;
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 8px;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.hostaway-filter-modal-close {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #999;
+}
+
+.hostaway-filter-modal-close:hover {
+    color: #333;
+}
+
+.hostaway-amenity-category {
+    margin-bottom: 25px;
+}
+
+.hostaway-amenity-checkboxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.hostaway-amenity-checkboxes label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.hostaway-filter-modal-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+/* Properties Grid */
+.hostaway-properties-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+}
+
+.hostaway-properties-container.with-map {
+    grid-template-columns: 2fr 1fr;
+}
+
+.hostaway-properties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.hostaway-properties-container.with-map .hostaway-properties-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+.hostaway-properties-map {
+    position: sticky;
+    top: 20px;
+    height: 600px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* Property Tile */
+.hostaway-property-tile {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.hostaway-property-tile:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.hostaway-property-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.hostaway-property-images {
+    position: relative;
+    height: 250px;
+    overflow: hidden;
+}
+
+.hostaway-property-images img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hostaway-property-swiper {
+    width: 100%;
+    height: 100%;
+}
+
+.hostaway-property-price {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: rgba(139, 69, 19, 0.9);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.hostaway-property-info {
+    padding: 20px;
+}
+
+.hostaway-property-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 10px 0;
+    color: #333;
+}
+
+.hostaway-property-location {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.hostaway-property-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    font-size: 14px;
+    color: #666;
+}
+
+.hostaway-feature {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.hostaway-feature i {
+    color: #8B4513;
+}
+
+/* ===== Single Property Page ===== */
+.hostaway-single-property-page {
+    max-width: 100%;
+}
+
+/* Image Section */
+.hostaway-image-section {
+    width: 100%;
+    margin-bottom: 40px;
+}
+
+.hostaway-main-gallery {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 10px;
+    height: 600px;
+}
+
+.hostaway-gallery-large {
+    position: relative;
+}
+
+.hostaway-gallery-large img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.hostaway-gallery-thumbs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.hostaway-thumb {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.hostaway-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.hostaway-thumb:hover img {
+    transform: scale(1.05);
+}
+
+.hostaway-view-all-thumb {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.hostaway-view-all-thumb span {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.hostaway-view-all-thumb small {
+    font-size: 12px;
+}
+
+/* Title Section */
+.hostaway-title-section {
+    background: #fff;
+    padding: 30px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.hostaway-title-section .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.hostaway-property-title {
+    font-size: 36px;
+    font-weight: 600;
+    margin: 0 0 15px 0;
+    color: #333;
+}
+
+.hostaway-title-meta {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    color: #666;
+}
+
+.hostaway-title-meta span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hostaway-title-meta i {
+    color: #8B4513;
+}
+
+/* Content Section */
+.hostaway-content-section {
+    padding: 40px 0;
+    background: #f9f9f9;
+}
+
+.hostaway-content-layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 40px;
+}
+
+.hostaway-content-left {
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+}
+
+/* Anchor Navigation */
+.hostaway-anchor-nav {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    padding: 15px 0;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #eee;
+    z-index: 10;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.hostaway-anchor-nav a {
+    color: #666;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.hostaway-anchor-nav a:hover {
+    color: #8B4513;
+}
+
+.hostaway-content-section-block {
+    margin-bottom: 50px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #eee;
+}
+
+.hostaway-content-section-block:last-child {
+    border-bottom: none;
+}
+
+.hostaway-content-section-block h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+    color: #333;
+    padding-top: 20px;
+}
+
+.hostaway-gallery-thumbnails {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+}
+
+.hostaway-gallery-thumbnails img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+}
+
+.hostaway-gallery-thumbnails img.active,
+.hostaway-gallery-thumbnails img:hover {
+    opacity: 1;
+}
+
+.hostaway-property-content-wrapper {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 40px;
+    margin-top: 30px;
+}
+
+.hostaway-property-header h1 {
+    font-size: 32px;
+    margin: 0 0 15px 0;
+}
+
+.hostaway-property-meta {
+    display: flex;
+    gap: 20px;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.hostaway-property-meta span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Tabs */
+.hostaway-property-tabs {
+    margin-top: 30px;
+}
+
+.hostaway-tab-nav {
+    display: flex;
+    gap: 5px;
+    border-bottom: 2px solid #ddd;
+    margin-bottom: 30px;
+}
+
+.hostaway-tab-link {
+    padding: 12px 20px;
+    text-decoration: none;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.3s;
+}
+
+.hostaway-tab-link:hover,
+.hostaway-tab-link.active {
+    color: #8B4513;
+    border-bottom-color: #8B4513;
+}
+
+.hostaway-tab-pane {
+    display: none;
+}
+
+.hostaway-tab-pane.active {
+    display: block;
+}
+
+/* Tab Content */
+.hostaway-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.hostaway-detail-item {
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+}
+
+.hostaway-description-section,
+.hostaway-house-rules-section {
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 1px solid #eee;
+}
+
+.hostaway-amenities-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.hostaway-amenity-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.hostaway-amenity-item i {
+    color: #8B4513;
+    width: 20px;
+    font-size: 18px;
+}
+
+.hostaway-amenity-custom-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+/* Calendar */
+.hostaway-availability-calendar {
+    margin-bottom: 30px;
+}
+
+.hostaway-calendar-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.hostaway-calendar-nav-btn {
+    background: #8B4513;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s;
+}
+
+.hostaway-calendar-nav-btn:hover {
+    background: #A0522D;
+}
+
+.hostaway-calendar-current-month {
+    font-size: 24px;
+    margin: 0;
+}
+
+.hostaway-calendar-months-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+@media (max-width: 768px) {
+    .hostaway-calendar-months-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.hostaway-calendar-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.hostaway-month-calendar {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.calendar-month-title {
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 20px;
+    color: #333;
+    font-weight: 600;
+}
+
+.hostaway-calendar-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.hostaway-calendar-table thead {
+    background: #8B4513;
+    color: #fff;
+}
+
+.hostaway-calendar-table th {
+    padding: 10px;
+    text-align: center;
+}
+
+.hostaway-calendar-table td {
+    padding: 10px;
+    text-align: center;
+    border: 1px solid #ddd;
+    min-width: 40px;
+    height: 40px;
+}
+
+.hostaway-calendar-day {
+    cursor: pointer;
+    transition: background 0.3s;
+    position: relative;
+}
+
+.hostaway-calendar-day .day-number {
+    display: block;
+    font-weight: 600;
+}
+
+.hostaway-calendar-day .day-price {
+    display: block;
+    font-size: 11px;
+    color: #8B4513;
+    margin-top: 2px;
+}
+
+.hostaway-calendar-day:hover:not(.hostaway-past):not(.hostaway-booked) {
+    background: #f0f0f0;
+}
+
+.hostaway-calendar-day.hostaway-past {
+    background: #f0f0f0 !important;
+    color: #999 !important;
+    cursor: not-allowed;
+}
+
+.hostaway-calendar-day.hostaway-today {
+    background: #4CAF50 !important;
+    color: #fff !important;
+    font-weight: bold;
+    border: 2px solid #45a049 !important;
+}
+
+.hostaway-calendar-day.hostaway-today .day-price {
+    color: #fff !important;
+}
+
+.hostaway-calendar-day.hostaway-booked {
+    background: #f44336 !important;
+    color: #fff !important;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+.hostaway-calendar-day.hostaway-available {
+    background: #e8f5e9 !important;
+    color: #333 !important;
+    border: 1px solid #4CAF50 !important;
+}
+
+.hostaway-calendar-day.hostaway-available:hover {
+    background: #c8e6c9 !important;
+}
+
+.hostaway-calendar-empty {
+    background: #f9f9f9;
+}
+
+.hostaway-month-calendar {
+    margin-bottom: 40px;
+}
+
+.calendar-month-title {
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.hostaway-calendar-legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.hostaway-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hostaway-legend-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.hostaway-legend-past {
+    background: #f5f5f5;
+}
+
+.hostaway-legend-available {
+    background: #e8f5e9;
+    border: 1px solid #4CAF50;
+}
+
+.hostaway-legend-booked {
+    background: #f44336;
+}
+
+.hostaway-legend-today {
+    background: #4CAF50;
+}
+
+.hostaway-calendar-loading {
+    text-align: center;
+    padding: 20px;
+}
+
+.hostaway-load-more-months {
+    display: block;
+    margin: 20px auto;
+    padding: 12px 24px;
+    background: #8B4513;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* ===== Reviews Section ===== */
+.hostaway-reviews-tab {
+    padding: 20px 0;
+}
+
+.hostaway-rating-summary {
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.hostaway-rating-value {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.hostaway-rating-number {
+    font-size: 48px;
+    font-weight: bold;
+    color: #8B4513;
+}
+
+.hostaway-stars {
+    display: flex;
+    gap: 5px;
+    font-size: 24px;
+    color: #FFD700;
+}
+
+.hostaway-review-count {
+    color: #666;
+    font-size: 14px;
+    margin: 0;
+}
+
+.hostaway-reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.hostaway-review-item {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.hostaway-review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.hostaway-review-author {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.hostaway-review-author strong {
+    font-size: 16px;
+    color: #333;
+}
+
+.hostaway-review-date {
+    font-size: 14px;
+    color: #999;
+}
+
+.hostaway-review-stars {
+    display: flex;
+    gap: 3px;
+    color: #FFD700;
+    font-size: 14px;
+}
+
+.hostaway-review-content {
+    color: #555;
+    line-height: 1.6;
+}
+
+.hostaway-review-content p {
+    margin: 0;
+}
+
+/* ===== Booking Sidebar ===== */
+.hostaway-booking-sidebar-fixed {
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+}
+
+.hostaway-booking-widget {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 20px;
+}
+
+.hostaway-price-display {
+    background: #8B4513;
+    color: #fff;
+    padding: 20px;
+    border-radius: 4px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.hostaway-price-amount {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.hostaway-error-message {
+    background: #dc3545;
+    color: #fff;
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.hostaway-booking-form h3 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+}
+
+.hostaway-form-field {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.hostaway-form-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.hostaway-form-field input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.hostaway-form-field i {
+    position: absolute;
+    right: 12px;
+    top: 38px;
+    color: #999;
+}
+
+.hostaway-additional-fees {
+    margin: 20px 0;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.hostaway-fee-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    cursor: pointer;
+}
+
+.hostaway-fee-price {
+    color: #666;
+    font-size: 14px;
+}
+
+.hostaway-price-breakdown {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.hostaway-breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.hostaway-breakdown-item:last-child {
+    border-bottom: none;
+}
+
+.hostaway-breakdown-total {
+    font-weight: 600;
+    font-size: 18px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 2px solid #ddd;
+}
+
+.hostaway-instant-booking-btn {
+    width: 100%;
+    padding: 15px;
+    background: #8B4513;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.hostaway-instant-booking-btn:hover {
+    background: #654321;
+}
+
+.hostaway-booking-actions {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hostaway-favorite-btn,
+.hostaway-contact-btn {
+    padding: 12px;
+    border: 1px solid #ddd;
+    background: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+}
+
+.hostaway-social-share {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hostaway-share-btn {
+    color: #666;
+    font-size: 20px;
+    text-decoration: none;
+}
+
+.hostaway-share-btn:hover {
+    color: #8B4513;
+}
+
+.hostaway-login-box {
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 1px solid #eee;
+}
+
+.hostaway-login-box h3 {
+    margin: 0 0 20px 0;
+}
+
+.hostaway-login-btn {
+    width: 100%;
+    padding: 12px;
+    background: #8B4513;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.hostaway-login-links {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+    .hostaway-properties-container.with-map {
+        grid-template-columns: 1fr;
+    }
+    
+    .hostaway-properties-map {
+        position: relative;
+        height: 400px;
+    }
+    
+    .hostaway-property-content-wrapper {
+        grid-template-columns: 1fr;
+    }
+    
+    .hostaway-booking-sidebar {
+        position: relative;
+    }
+    
+    .hostaway-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .hostaway-search-fields {
+        grid-template-columns: 1fr;
+    }
+    
+    .hostaway-properties-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .hostaway-tab-nav {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+    
+    .hostaway-gallery-main img {
+        height: 300px;
+    }
+}
+
+/* ===== Pagination ===== */
+.hostaway-pagination {
+    margin-top: 40px;
+    text-align: center;
+}
+
+.hostaway-pagination .page-numbers {
+    display: inline-block;
+    padding: 10px 15px;
+    margin: 0 5px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #333;
+}
+
+    .hostaway-pagination .page-numbers.current,
+    .hostaway-pagination .page-numbers:hover {
+        background: #8B4513;
+        color: #fff;
+        border-color: #8B4513;
+    }
+
+/* ===== 60/40 Gallery Split Layout ===== */
+.hostaway-property-gallery-split {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    gap: 10px;
+    margin-bottom: 40px;
+}
+
+.hostaway-gallery-main-large {
+    position: relative;
+}
+
+.hostaway-gallery-main-large img {
+    width: 100%;
+    height: 500px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.hostaway-gallery-thumbnails-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    grid-template-rows: repeat(2, 1fr);
+}
+
+.hostaway-thumbnail-wrapper {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.hostaway-thumbnail-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.hostaway-thumbnail-wrapper:hover img {
+    transform: scale(1.05);
+}
+
+/* View All Overlay */
+.hostaway-view-all-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.hostaway-view-all-btn {
+    color: #fff;
+    text-decoration: none;
+    text-align: center;
+    padding: 15px;
+}
+
+.hostaway-view-all-text {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.hostaway-view-all-btn i {
+    font-size: 24px;
+}
+
+/* Lightbox Gallery */
+.hostaway-gallery-lightbox {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hostaway-lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: #fff;
+    font-size: 40px;
+    cursor: pointer;
+    z-index: 100000;
+}
+
+.hostaway-lightbox-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 90%;
+}
+
+.hostaway-lightbox-image {
+    max-width: 100%;
+    max-height: 90vh;
+    object-fit: contain;
+}
+
+.hostaway-lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 20px;
+    cursor: pointer;
+    border-radius: 50%;
+    font-size: 24px;
+}
+
+.hostaway-lightbox-nav.prev {
+    left: -60px;
+}
+
+.hostaway-lightbox-nav.next {
+    right: -60px;
+}
+
+.hostaway-lightbox-counter {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    text-align: center;
+}
+
+/* Sticky Tabs */
+.hostaway-property-tabs-wrapper {
+    position: relative;
+}
+
+.sticky-tabs {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 100;
+    padding: 15px 0;
+    border-bottom: 2px solid #ddd;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Sticky Sidebar */
+.sticky-sidebar {
+    position: sticky;
+    top: 80px;
+}
+
+/* All Info Tab Styles */
+.hostaway-all-info-tab {
+    padding: 20px 0;
+}
+
+.hostaway-info-section {
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #eee;
+}
+
+.hostaway-info-section:last-child {
+    border-bottom: none;
+}
+
+.hostaway-info-section h3 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.hostaway-quick-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.hostaway-quick-detail {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+.hostaway-quick-detail i {
+    color: #8B4513;
+    font-size: 24px;
+}
+
+.hostaway-price-breakdown-all {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.hostaway-price-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+.hostaway-amenities-all {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.hostaway-amenity-category-all h4 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: #555;
+}
+
+.hostaway-amenities-list-all {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+.hostaway-amenity-item-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.hostaway-amenity-item-all i {
+    color: #8B4513;
+    width: 20px;
+}
+
+/* Image overlay on property tiles (max 4 images) */
+.hostaway-property-images .swiper-wrapper {
+    max-height: 250px;
+}
+
+.hostaway-property-images .swiper-wrapper .swiper-slide:not(:first-child):not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(4)) {
+    display: none;
+}
+
+/* Lightbox Styles */
+.hostaway-lightbox {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 99999;
+}
+
+.hostaway-lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: #fff;
+    font-size: 40px;
+    cursor: pointer;
+    z-index: 100000;
+}
+
+.hostaway-lightbox-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    position: relative;
+}
+
+#lightbox-img {
+    max-width: 90%;
+    max-height: 90vh;
+    object-fit: contain;
+}
+
+.hostaway-lightbox-prev,
+.hostaway-lightbox-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #fff;
+    font-size: 50px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.2);
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.hostaway-lightbox-prev {
+    left: 30px;
+}
+
+.hostaway-lightbox-next {
+    right: 30px;
+}
+
+.hostaway-lightbox-counter {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 14px;
+}
+
+/* Map Styles */
+.hostaway-map-container {
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.hostaway-map-address {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.hostaway-map-address h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+}
+
+.hostaway-map-address p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hostaway-nearby-info {
+    margin-top: 20px;
+}
+
+.hostaway-nearby-info h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+/* Responsive Gallery */
+@media (max-width: 1024px) {
+    .hostaway-content-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .hostaway-booking-sidebar-fixed {
+        position: relative;
+        top: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .hostaway-main-gallery {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+    
+    .hostaway-gallery-thumbs {
+        grid-template-columns: repeat(2, 1fr);
+        margin-top: 10px;
+    }
+    
+    .hostaway-property-title {
+        font-size: 28px;
+    }
+    
+    .hostaway-title-meta {
+        gap: 15px;
+    }
+    
+    .hostaway-content-layout {
+        gap: 20px;
+    }
+    
+    .hostaway-content-left {
+        padding: 20px;
+    }
+}
