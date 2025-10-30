@@ -96,6 +96,7 @@ if ($query->have_posts()) {
                 $display_amenities = $amenities_manager->get_display_amenities();
                 $grouped_amenities = $amenities_manager->get_amenities_by_category();
                 
+                // Only show amenities that are selected for display in backend
                 foreach ($grouped_amenities as $category => $amenities_list):
                     if (empty($amenities_list)) continue;
                     ?>
@@ -103,15 +104,22 @@ if ($query->have_posts()) {
                         <h3><?php echo esc_html(ucfirst(str_replace('-', ' ', $category))); ?></h3>
                         <div class="hostaway-amenity-checkboxes">
                             <?php foreach ($amenities_list as $amenity): ?>
-                                <?php if (in_array($amenity['id'], $display_amenities)): ?>
-                                    <label>
-                                        <input type="checkbox" name="amenity[]" value="<?php echo esc_attr($amenity['id']); ?>"
-                                               <?php checked(in_array($amenity['id'], $amenities)); ?> />
-                                        <?php if ($amenity['icon']): ?>
+                                <?php 
+                                // Only show if this amenity is in the display list
+                                if (empty($display_amenities) || in_array($amenity['name'], $display_amenities)): 
+                                ?>
+                                <label>
+                                    <input type="checkbox" name="amenity[]" value="<?php echo esc_attr($amenity['name']); ?>"
+                                           <?php checked(in_array($amenity['name'], $amenities)); ?> />
+                                    <?php if (!empty($amenity['icon'])): ?>
+                                        <?php if (!empty($amenity['custom_icon'])): ?>
+                                            <img src="<?php echo esc_url($amenity['icon']); ?>" alt="<?php echo esc_attr($amenity['name']); ?>" class="hostaway-amenity-custom-icon" />
+                                        <?php else: ?>
                                             <i class="<?php echo esc_attr($amenity['icon']); ?>"></i>
                                         <?php endif; ?>
-                                        <?php echo esc_html($amenity['name']); ?>
-                                    </label>
+                                    <?php endif; ?>
+                                    <?php echo esc_html($amenity['name']); ?>
+                                </label>
                                 <?php endif; ?>
                             <?php endforeach; ?>
                         </div>

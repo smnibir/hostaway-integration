@@ -58,7 +58,7 @@ class Hostaway_Shortcodes {
         $checkin = isset($_GET['checkin']) ? sanitize_text_field($_GET['checkin']) : '';
         $checkout = isset($_GET['checkout']) ? sanitize_text_field($_GET['checkout']) : '';
         $guests = isset($_GET['guests']) ? intval($_GET['guests']) : 0;
-        $amenities = isset($_GET['amenities']) ? array_map('intval', $_GET['amenities']) : array();
+        $amenities = isset($_GET['amenities']) ? array_map('sanitize_text_field', explode(',', $_GET['amenities'])) : array();
         
         ob_start();
         include HOSTAWAY_PLUGIN_DIR . 'public/templates/property-archive.php';
@@ -75,7 +75,17 @@ class Hostaway_Shortcodes {
         $checkin = isset($_POST['checkin']) ? sanitize_text_field($_POST['checkin']) : '';
         $checkout = isset($_POST['checkout']) ? sanitize_text_field($_POST['checkout']) : '';
         $guests = isset($_POST['guests']) ? intval($_POST['guests']) : 0;
-        $amenities = isset($_POST['amenities']) ? array_map('intval', $_POST['amenities']) : array();
+        
+        // Handle amenities - can be JSON array or comma-separated string
+        $amenities = array();
+        if (isset($_POST['amenities'])) {
+            if (is_array($_POST['amenities'])) {
+                $amenities = array_map('sanitize_text_field', $_POST['amenities']);
+            } else {
+                $decoded = json_decode($_POST['amenities'], true);
+                $amenities = is_array($decoded) ? array_map('sanitize_text_field', $decoded) : array();
+            }
+        }
         $page = isset($_POST['page']) ? intval($_POST['page']) : 1;
         $per_page = isset($_POST['per_page']) ? intval($_POST['per_page']) : 15;
         $show_map = isset($_POST['show_map']) ? (bool)$_POST['show_map'] : false;
@@ -106,13 +116,24 @@ class Hostaway_Shortcodes {
             );
         }
         
-        // Amenities filter
-        if (!empty($amenities)) {
-            $args['tax_query'][] = array(
-                'taxonomy' => 'amenity',
-                'field' => 'term_id',
-                'terms' => $amenities,
-            );
+        // Amenities filter - use name instead of ID
+        if (!empty($amenities) && is_array($amenities) && count($amenities) > 0) {
+            // Ensure we have tax_query array
+            if (!isset($args['tax_query'])) {
+                $args['tax_query'] = array();
+            }
+            
+            // Filter out empty values
+            $amenities = array_filter($amenities);
+            
+            if (!empty($amenities)) {
+                $args['tax_query'][] = array(
+                    'taxonomy' => 'amenity',
+                    'field' => 'name',
+                    'terms' => $amenities,
+                    'operator' => 'AND' // Use AND to require all selected amenities
+                );
+            }
         }
         
         // Availability filter (basic - would need more complex logic for full calendar)
@@ -163,24 +184,59 @@ class Hostaway_Shortcodes {
             $images = array();
         }
         
-        $price = 0;
-        $price_label = get_post_meta($post_id, '_hostaway_price', true);
+        // Get base price - handle both numeric and string values
+        $base_price_meta = get_post_meta($post_id, '_hostaway_price', true);
+        error_log('DEBUG: Base price meta for post ' . $post_id . ': ' . print_r($base_price_meta, true));
+        
+        $base_price = 0;
+        
+        if (!empty($base_price_meta)) {
+            // Convert to float safely
+            if (is_numeric($base_price_meta)) {
+                $base_price = floatval($base_price_meta);
+            } elseif (is_string($base_price_meta) && is_numeric($base_price_meta)) {
+                $base_price = floatval($base_price_meta);
+            }
+        }
+        
+        error_log('DEBUG: Parsed base price: ' . $base_price);
+        
+        $price = $base_price;
+        $price_label = '';
         
         // Get real-time price if dates provided
         if (!empty($checkin) && !empty($checkout) && $guests > 0) {
+            // Standardize: checkin = start_date, checkout = end_date
             $price_details = $this->api_handler->get_listing_price_details($listing_id, $checkin, $checkout, $guests);
             if (!is_wp_error($price_details) && isset($price_details['result']['totalPrice'])) {
                 $price = floatval($price_details['result']['totalPrice']);
                 $cleaning_fee = floatval(get_post_meta($post_id, '_hostaway_cleaning_fee', true));
-                $price += $cleaning_fee;
+                if ($cleaning_fee > 0) {
+                    $price += $cleaning_fee;
+                }
                 $nights = $this->calculate_nights($checkin, $checkout);
-                $price_label = '$' . number_format($price) . ' / ' . $nights . ' nights';
+                $price_label = '£' . number_format($price, 2) . ' Total';
+            } else {
+                // Fallback to base price if API call fails
+                $price = $base_price;
+                $price_label = $base_price > 0 ? '£' . number_format($base_price, 2) . ' /Night' : '';
             }
+        } else {
+            // Default: show base price per night
+            $price = $base_price;
+            $price_label = $base_price > 0 ? '£' . number_format($base_price, 2) . ' /Night' : '';
         }
         
-        if (empty($price_label)) {
-            $base_price = get_post_meta($post_id, '_hostaway_price', true);
-            $price_label = !empty($base_price) ? '$' . number_format($base_price) . ' / night' : '';
+        error_log('DEBUG: Final price_label: ' . $price_label);
+        
+        // Build search params for URL
+        $search_params = '';
+        if (!empty($checkin) || !empty($checkout) || !empty($guests)) {
+            $params = array();
+            if (!empty($checkin)) $params['checkin'] = $checkin;
+            if (!empty($checkout)) $params['checkout'] = $checkout;
+            if (!empty($guests)) $params['guests'] = $guests;
+            $search_params = http_build_query($params);
         }
         
         return array(
@@ -198,6 +254,7 @@ class Hostaway_Shortcodes {
             'beds' => get_post_meta($post_id, '_hostaway_beds', true),
             'price' => $price,
             'price_label' => $price_label,
+            'search_params' => $search_params,
             'lat' => get_post_meta($post_id, '_hostaway_lat', true),
             'lng' => get_post_meta($post_id, '_hostaway_lng', true),
         );

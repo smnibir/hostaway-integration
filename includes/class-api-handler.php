@@ -218,8 +218,30 @@ class Hostaway_API_Handler {
     /**
      * Get listing price details
      */
-    public function get_listing_price_details($listing_id, $starting_date, $ending_date, $number_of_guests) {
-        // Try multiple endpoint variations
+    public function get_listing_price_details($listing_id, $start_date, $end_date, $number_of_guests) {
+        // Primary endpoint: POST with JSON body (as per Hostaway API)
+        $endpoint = '/listings/' . intval($listing_id) . '/calendar/priceDetails';
+        
+        $body = array(
+            'startingDate' => $start_date,
+            'endingDate' => $end_date,
+            'numberOfGuests' => intval($number_of_guests)
+        );
+        
+        error_log('Price calculation - Endpoint: POST ' . $endpoint);
+        error_log('Price calculation - Body: ' . json_encode($body));
+        
+        // Try POST first (primary method per Hostaway API)
+        $response = $this->make_request($endpoint, 'POST', array(), $body);
+        
+        if (!is_wp_error($response)) {
+            error_log('Price calculation - Success with POST');
+            return $response;
+        }
+        
+        error_log('Price calculation - POST failed, trying GET fallback');
+        
+        // Fallback: Try GET with query parameters
         $endpoints_to_try = array(
             '/listings/' . intval($listing_id) . '/calendar/priceDetails',
             '/listings/' . intval($listing_id) . '/priceDetails',
@@ -227,26 +249,26 @@ class Hostaway_API_Handler {
         
         $params_variations = array(
             array(
-                'startingDate' => $starting_date,
-                'endingDate' => $ending_date,
+                'startingDate' => $start_date,
+                'endingDate' => $end_date,
                 'numberOfGuests' => intval($number_of_guests)
             ),
             array(
-                'startDate' => $starting_date,
-                'endDate' => $ending_date,
+                'startDate' => $start_date,
+                'endDate' => $end_date,
                 'guests' => intval($number_of_guests)
             ),
         );
         
-        // Try each combination
-        foreach ($endpoints_to_try as $endpoint) {
+        // Try each GET combination
+        foreach ($endpoints_to_try as $get_endpoint) {
             foreach ($params_variations as $params) {
-                error_log('Trying endpoint: ' . $endpoint . ' with params: ' . print_r($params, true));
+                error_log('Trying GET endpoint: ' . $get_endpoint . ' with params: ' . print_r($params, true));
                 
-                $response = $this->make_request($endpoint, 'GET', $params);
+                $response = $this->make_request($get_endpoint, 'GET', $params);
                 
                 if (!is_wp_error($response)) {
-                    error_log('Success with endpoint: ' . $endpoint);
+                    error_log('Success with GET endpoint: ' . $get_endpoint);
                     return $response;
                 }
                 

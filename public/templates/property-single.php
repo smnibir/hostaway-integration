@@ -38,47 +38,55 @@ $property_amenities = wp_get_post_terms(get_the_ID(), 'amenity', array('fields' 
             <div class="hostaway-main-gallery">
                 <!-- Main large image -->
                 <div class="hostaway-gallery-large">
-                    <img src="<?php echo esc_url($images[0]['url']); ?>" 
-                         alt="<?php echo esc_attr(get_the_title()); ?>" 
-                         id="hostaway-main-gallery-image" 
-                         style="cursor: pointer;" 
-                         title="Click to view all images" />
+                    <a href="<?php echo esc_url($images[0]['url']); ?>" 
+                       data-fancybox="property-gallery" 
+                       data-caption="<?php echo esc_attr($images[0]['caption'] ?? get_the_title()); ?>">
+                        <img src="<?php echo esc_url($images[0]['url']); ?>" 
+                             alt="<?php echo esc_attr(get_the_title()); ?>" />
+                    </a>
                 </div>
                 
                 <!-- 4 thumbnail images in grid -->
                 <div class="hostaway-gallery-thumbs">
                     <?php for ($i = 1; $i < 5 && $i < count($images); $i++): ?>
                         <?php if (!empty($images[$i]['url'])): ?>
-                            <div class="hostaway-thumb" data-img="<?php echo esc_url($images[$i]['url']); ?>">
-                                <img src="<?php echo esc_url($images[$i]['url']); ?>" alt="" />
+                            <div class="hostaway-thumb">
+                                <a href="<?php echo esc_url($images[$i]['url']); ?>" 
+                                   data-fancybox="property-gallery" 
+                                   data-caption="<?php echo esc_attr($images[$i]['caption'] ?? ''); ?>">
+                                    <img src="<?php echo esc_url($images[$i]['url']); ?>" alt="" />
+                                </a>
                             </div>
                         <?php endif; ?>
                     <?php endfor; ?>
                     
                     <!-- View all overlay -->
                     <?php if (count($images) > 5): ?>
-                        <div class="hostaway-view-all-thumb" id="view-all-images">
-                            <span>+<?php echo (count($images) - 5); ?></span>
-                            <small>View All</small>
+                        <div class="hostaway-view-all-thumb">
+                            <a href="<?php echo esc_url($images[5]['url'] ?? $images[0]['url']); ?>" 
+                               data-fancybox="property-gallery" 
+                               data-caption="<?php echo esc_attr(get_the_title()); ?>">
+                                <img src="<?php echo esc_url($images[5]['url'] ?? $images[0]['url']); ?>" alt="" />
+                                <span>+<?php echo (count($images) - 5); ?></span>
+                                <small>View All</small>
+                            </a>
                         </div>
                     <?php endif; ?>
                 </div>
             </div>
             
-            <!-- Lightbox for all images -->
-            <div class="hostaway-lightbox" id="hostaway-lightbox" style="display: none;">
-                <span class="hostaway-lightbox-close">&times;</span>
-                <div class="hostaway-lightbox-main">
-                    <span class="hostaway-lightbox-prev">&#8249;</span>
-                    <img id="lightbox-img" src="" alt="" />
-                    <span class="hostaway-lightbox-next">&#8250;</span>
+            <!-- Hidden gallery items for Fancybox -->
+            <?php if (count($images) > 5): ?>
+                <div style="display: none;">
+                    <?php for ($i = 6; $i < count($images); $i++): ?>
+                        <?php if (!empty($images[$i]['url'])): ?>
+                            <a href="<?php echo esc_url($images[$i]['url']); ?>" 
+                               data-fancybox="property-gallery" 
+                               data-caption="<?php echo esc_attr($images[$i]['caption'] ?? ''); ?>"></a>
+                        <?php endif; ?>
+                    <?php endfor; ?>
                 </div>
-                <div class="hostaway-lightbox-counter"></div>
-            </div>
-            
-            <script type="text/javascript">
-                var hostawayPropertyImages = <?php echo json_encode($images); ?>;
-            </script>
+            <?php endif; ?>
         <?php endif; ?>
     </section>
     

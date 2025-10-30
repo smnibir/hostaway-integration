@@ -70,8 +70,10 @@ jQuery(document).ready(function($) {
         formData.append('checkout', urlParams.get('checkout') || '');
         formData.append('guests', urlParams.get('guests') || '');
         
-        if (filters.amenities) {
+        if (filters.amenities && filters.amenities.length > 0) {
             formData.append('amenities', JSON.stringify(filters.amenities));
+        } else {
+            formData.append('amenities', '[]');
         }
         
         formData.append('show_map', showMap);
@@ -106,16 +108,15 @@ jQuery(document).ready(function($) {
         }
         
         // Properties would be rendered via PHP template or here via JS
-        // For now, we'll reload the page with filters
-        const amenities = [];
-        $('#hostaway-filter-modal input[name="amenity[]"]:checked').each(function() {
-            amenities.push($(this).val());
-        });
+        // For now, keep server rendering and just refresh prices below
+        const url = new URL(window.location);
+        const checkin = url.searchParams.get('checkin') || '';
+        const checkout = url.searchParams.get('checkout') || '';
+        const guests = url.searchParams.get('guests') || '';
         
-        if (amenities.length > 0) {
-            const url = new URL(window.location);
-            url.searchParams.set('amenities', amenities.join(','));
-            window.location.href = url.toString();
+        // If dates are provided, override tile prices via AJAX
+        if (checkin && checkout && guests) {
+            updateTilePrices(checkin, checkout, guests);
         }
     }
     
@@ -143,10 +144,61 @@ jQuery(document).ready(function($) {
             // Add highlight class or change marker icon
         }
     });
+
+    // On initial page load, override prices if URL has dates
+    (function initTilePriceOverrides() {
+        const url = new URL(window.location);
+        const checkin = url.searchParams.get('checkin') || '';
+        const checkout = url.searchParams.get('checkout') || '';
+        const guests = url.searchParams.get('guests') || '';
+        if (checkin && checkout && guests) {
+            updateTilePrices(checkin, checkout, guests);
+        }
+    })();
+
+    // Override each tile's price using AJAX total
+    function updateTilePrices(checkin, checkout, guests) {
+        $('.hostaway-property-tile').each(function() {
+            const $tile = $(this);
+            const listingId = $tile.data('listing-id');
+            const $priceEl = $tile.find('.hostaway-property-price');
+            if (!$priceEl.length || !listingId) return;
+
+            const original = $priceEl.text();
+            $priceEl.text('Calculating...');
+
+            $.ajax({
+                url: hostawayData.ajaxUrl,
+                type: 'POST',
+                data: {
+                    action: 'hostaway_get_price_details',
+                    nonce: hostawayData.nonce,
+                    listing_id: listingId,
+                    checkin: checkin,
+                    checkout: checkout,
+                    guests: guests
+                },
+                success: function(response) {
+                    if (response && response.success && response.data) {
+                        const data = response.data.result || response.data;
+                        const total = parseFloat(data.totalPrice || 0);
+                        if (!isNaN(total) && total > 0) {
+                            $priceEl.text('£' + total.toFixed(2) + ' Total');
+                            return;
+                        }
+                    }
+                    $priceEl.text(original);
+                },
+                error: function() {
+                    $priceEl.text(original);
+                }
+            });
+        });
+    }
     
-    // Initialize archive map
+    // Initialize archive map with Leaflet
     function initializeArchiveMap() {
-        if (typeof google === 'undefined') {
+        if (typeof L === 'undefined') {
             return;
         }
         
@@ -179,60 +231,63 @@ jQuery(document).ready(function($) {
             return;
         }
         
-        const map = new google.maps.Map(mapContainer[0], {
-            zoom: 10,
-            center: { lat: properties[0].lat, lng: properties[0].lng }
+        // Initialize Leaflet map
+        const map = L.map(mapContainer[0]).setView([properties[0].lat, properties[0].lng], 10);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+        
+        // Create marker cluster group
+        const markers = L.markerClusterGroup({
+            maxClusterRadius: 50,
+            spiderfyOnMaxZoom: true,
+            showCoverageOnHover: false,
+            zoomToBoundsOnClick: true
         });
         
-        const bounds = new google.maps.LatLngBounds();
         window.archiveMapMarkers = {};
         
-        properties.forEach(function(property) {
-            // Create custom marker with image
-            let markerIcon = null;
-            if (property.image) {
-                markerIcon = {
-                    url: property.image,
-                    scaledSize: new google.maps.Size(40, 40),
-                    origin: new google.maps.Point(0, 0),
-                    anchor: new google.maps.Point(20, 40)
-                };
-            }
+            // Get custom map icon from settings
+            const customMapIcon = typeof hostawayData !== 'undefined' && hostawayData.customMapIcon ? hostawayData.customMapIcon : '';
             
-            const marker = new google.maps.Marker({
-                position: { lat: property.lat, lng: property.lng },
-                map: map,
-                title: property.title,
+            properties.forEach(function(property) {
+                // Create custom marker icon
+                let iconUrl = property.image;
+                if (customMapIcon) {
+                    iconUrl = customMapIcon;
+                } else if (!iconUrl) {
+                    iconUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png';
+                }
+                
+                let markerIcon = L.icon({
+                    iconUrl: iconUrl,
+                    iconSize: customMapIcon ? [40, 40] : [40, 40],
+                    iconAnchor: customMapIcon ? [20, 40] : [20, 40],
+                    popupAnchor: [0, -40]
+                });
+            
+            // Create marker
+            const marker = L.marker([property.lat, property.lng], {
                 icon: markerIcon
             });
             
-            // Custom info window with image and title
-            let infoContent = '<div class="hostaway-map-info-window">';
+            // Create popup content
+            let popupContent = '<div class="hostaway-map-popup">';
             if (property.image) {
-                infoContent += '<img src="' + property.image + '" alt="' + property.title + '" style="width: 200px; height: 120px; object-fit: cover; border-radius: 4px; margin-bottom: 10px;">';
+                popupContent += '<img src="' + property.image + '" alt="' + property.title + '" style="width: 200px; height: 120px; object-fit: cover; border-radius: 4px; margin-bottom: 10px;">';
             }
-            infoContent += '<div><strong>' + property.title + '</strong></div>';
-            infoContent += '</div>';
+            popupContent += '<div><strong>' + property.title + '</strong></div>';
+            popupContent += '</div>';
             
-            const infoWindow = new google.maps.InfoWindow({
-                content: infoContent
-            });
+            marker.bindPopup(popupContent);
             
-            window.archiveMapMarkers[property.listingId] = {
-                marker: marker,
-                infoWindow: infoWindow
-            };
-            bounds.extend(marker.getPosition());
+            window.archiveMapMarkers[property.listingId] = marker;
             
-            // Marker click - open info window
-            marker.addListener('click', function() {
-                // Close all other info windows
-                properties.forEach(function(prop) {
-                    if (window.archiveMapMarkers[prop.listingId] && prop.listingId !== property.listingId) {
-                        window.archiveMapMarkers[prop.listingId].infoWindow.close();
-                    }
-                });
-                infoWindow.open(map, marker);
+            // Marker click - scroll to property
+            marker.on('click', function() {
                 property.element[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
                 property.element.addClass('highlight');
                 setTimeout(function() {
@@ -240,17 +295,22 @@ jQuery(document).ready(function($) {
                 }, 2000);
             });
             
-            // Property hover - show info window
+            // Property hover - open popup
             property.element.on('mouseenter', function() {
-                infoWindow.open(map, marker);
+                marker.openPopup();
             });
             
-            property.element.on('mouseleave', function() {
-                // Don't close on mouse leave to keep info window visible
-            });
+            markers.addLayer(marker);
         });
         
-        map.fitBounds(bounds);
+        map.addLayer(markers);
+        
+        // Fit bounds to show all markers
+        if (properties.length > 1) {
+            const bounds = L.latLngBounds(properties.map(p => [p.lat, p.lng]));
+            map.fitBounds(bounds);
+        }
+        
         window.archiveMap = map;
     }
     

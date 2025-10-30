@@ -205,13 +205,32 @@ class Hostaway_Amenities_Manager {
      * Get display preferences
      */
     public function get_display_amenities() {
-        return get_option('hostaway_amenities_display', array());
+        $option = get_option('hostaway_amenities_display', array());
+        
+        // Convert to names if needed (handle both IDs and names)
+        if (!empty($option) && is_array($option)) {
+            // Check if first element is numeric (IDs) or string (names)
+            if (is_numeric($option[0])) {
+                // Convert IDs to names
+                $names = array();
+                foreach ($option as $id) {
+                    $term = get_term($id, 'amenity');
+                    if ($term && !is_wp_error($term)) {
+                        $names[] = $term->name;
+                    }
+                }
+                return $names;
+            }
+        }
+        
+        return $option;
     }
     
     /**
      * Update display preferences
      */
-    public function update_display_amenities($amenity_ids) {
-        update_option('hostaway_amenities_display', array_map('intval', $amenity_ids));
+    public function update_display_amenities($amenity_names) {
+        // Store as names, not IDs
+        update_option('hostaway_amenities_display', array_map('sanitize_text_field', $amenity_names));
     }
 }

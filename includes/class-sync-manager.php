@@ -69,6 +69,12 @@ class Hostaway_Sync_Manager {
         // Update last sync timestamp
         update_option('hostaway_last_sync', current_time('mysql'));
         
+        // Reschedule next sync based on interval setting
+        $sync_interval = get_option('hostaway_sync_interval', 24);
+        wp_clear_scheduled_hook('hostaway_daily_sync');
+        $next_time = time() + ($sync_interval * HOUR_IN_SECONDS);
+        wp_schedule_single_event($next_time, 'hostaway_daily_sync');
+        
         return array(
             'success' => true,
             'synced' => $synced,
@@ -288,9 +294,11 @@ class Hostaway_Sync_Manager {
             }
         }
         
-        // Store base price if available
-        if (!empty($listing['basePrice'])) {
-            update_post_meta($post_id, '_hostaway_price', $listing['basePrice']);
+        // Store base price if available (from 'price' or 'basePrice' field)
+        if (!empty($listing['price'])) {
+            update_post_meta($post_id, '_hostaway_price', floatval($listing['price']));
+        } elseif (!empty($listing['basePrice'])) {
+            update_post_meta($post_id, '_hostaway_price', floatval($listing['basePrice']));
         }
         
         // Store arrays as JSON

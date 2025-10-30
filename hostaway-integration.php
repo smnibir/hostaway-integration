@@ -173,6 +173,14 @@ class Hostaway_Integration {
             '10.0.0'
         );
         
+        // Fancybox CSS (v6.1)
+        wp_enqueue_style(
+            'fancybox',
+            'https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.css',
+            array(),
+            '6.1'
+        );
+        
         // Font Awesome
         wp_enqueue_style(
             'font-awesome',
@@ -197,6 +205,15 @@ class Hostaway_Integration {
             'https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js',
             array(),
             '10.0.0',
+            true
+        );
+        
+        // Fancybox JS (v6.1)
+        wp_enqueue_script(
+            'fancybox',
+            'https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.umd.js',
+            array(),
+            '6.1',
             true
         );
         
@@ -249,16 +266,43 @@ class Hostaway_Integration {
         );
         
         // Google Maps API
-        $maps_api_key = get_option('hostaway_google_maps_api_key', '');
-        if (!empty($maps_api_key)) {
-            wp_enqueue_script(
-                'google-maps',
-                'https://maps.googleapis.com/maps/api/js?key=' . esc_attr($maps_api_key) . '&libraries=places',
-                array(),
-                null,
-                true
-            );
-        }
+        // Leaflet Map Library (better UI than Google Maps)
+        wp_enqueue_style(
+            'leaflet-css',
+            'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+            array(),
+            '1.9.4'
+        );
+        
+        wp_enqueue_script(
+            'leaflet-js',
+            'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+            array(),
+            '1.9.4',
+            true
+        );
+        
+        wp_enqueue_style(
+            'leaflet-markercluster-css',
+            'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
+            array(),
+            '1.5.3'
+        );
+        
+        wp_enqueue_style(
+            'leaflet-markercluster-default-css',
+            'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css',
+            array(),
+            '1.5.3'
+        );
+        
+        wp_enqueue_script(
+            'leaflet-markercluster-js',
+            'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js',
+            array('leaflet-js'),
+            '1.5.3',
+            true
+        );
         
         // Localize scripts
         wp_localize_script('hostaway-search-form', 'hostawayData', array(
@@ -266,15 +310,25 @@ class Hostaway_Integration {
             'nonce' => wp_create_nonce('hostaway_nonce'),
         ));
         
+        // Get custom map icon
+        $custom_map_icon = get_option('hostaway_custom_map_icon', '');
+        
+        // Localize property-single script with listing ID
+        if (is_singular('property')) {
+            global $post;
+            $listing_id = get_post_meta($post->ID, '_hostaway_listing_id', true);
+            wp_localize_script('hostaway-property-single', 'hostawayData', array(
+                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'nonce' => wp_create_nonce('hostaway_nonce'),
+                'listingId' => $listing_id,
+                'customMapIcon' => $custom_map_icon
+            ));
+        }
+        
         wp_localize_script('hostaway-property-archive', 'hostawayData', array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('hostaway_nonce'),
-        ));
-        
-        wp_localize_script('hostaway-property-single', 'hostawayData', array(
-            'ajaxUrl' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('hostaway_nonce'),
-            'listingId' => is_singular('property') ? get_post_meta(get_the_ID(), '_hostaway_listing_id', true) : '',
+            'customMapIcon' => $custom_map_icon
         ));
     }
     

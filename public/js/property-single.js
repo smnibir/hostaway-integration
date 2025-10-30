@@ -35,98 +35,36 @@ jQuery(document).ready(function($) {
         $('.hostaway-tab-link[data-tab="' + hash.replace('tab-', '') + '"]').trigger('click');
     }
     
-    // Gallery thumbnails - update main image on click
-    $(document).on('click', '.hostaway-thumb', function() {
-        const imgSrc = $(this).data('img');
-        if (imgSrc) {
-            $('#hostaway-main-gallery-image').attr('src', imgSrc);
-            $('.hostaway-thumb').removeClass('active');
-            $(this).addClass('active');
-        }
-    });
-    
-    // Click main image to open lightbox
-    $(document).on('click', '#hostaway-main-gallery-image', function() {
-        if (typeof hostawayPropertyImages !== 'undefined' && hostawayPropertyImages.length > 0) {
-            showLightbox(0);
-        }
-    });
-    
-    // Lightbox functionality
-    function showLightbox(index) {
-        if (typeof hostawayPropertyImages === 'undefined' || hostawayPropertyImages.length === 0) {
-            return;
-        }
-        
-        if (index < 0) index = hostawayPropertyImages.length - 1;
-        if (index >= hostawayPropertyImages.length) index = 0;
-        
-        currentImageIndex = index;
-        const image = hostawayPropertyImages[index];
-        
-        if (image && image.url) {
-            $('#lightbox-img').attr('src', image.url);
-            $('#lightbox-img').attr('alt', image.caption || '');
-            $('.hostaway-lightbox-counter').text((index + 1) + ' / ' + hostawayPropertyImages.length);
-            $('#hostaway-lightbox').fadeIn(300);
-        }
-    }
-    
-    if (typeof hostawayPropertyImages !== 'undefined' && hostawayPropertyImages.length > 0) {
-        let currentImageIndex = 0;
-        
-        // View All Images button
-        $(document).on('click', '#view-all-images', function(e) {
-            e.preventDefault();
-            currentImageIndex = 0;
-            showLightbox(currentImageIndex);
-        });
-        
-        // Click on thumbnails to open lightbox
-        $(document).on('click', '.hostaway-thumb', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            const $thumbs = $('.hostaway-thumb');
-            const index = $thumbs.index(this) + 1; // +1 because main image is at index 0
-            if (index < hostawayPropertyImages.length) {
-                showLightbox(index);
-            }
-        });
-        
-        // Close lightbox
-        $(document).on('click', '.hostaway-lightbox-close', function() {
-            $('#hostaway-lightbox').fadeOut(300);
-        });
-        
-        // Click outside to close
-        $(document).on('click', '#hostaway-lightbox', function(e) {
-            if ($(e.target).is('#hostaway-lightbox')) {
-                $('#hostaway-lightbox').fadeOut(300);
-            }
-        });
-        
-        // Navigation
-        $(document).on('click', '.hostaway-lightbox-prev', function() {
-            showLightbox(currentImageIndex - 1);
-        });
-        
-        $(document).on('click', '.hostaway-lightbox-next', function() {
-            showLightbox(currentImageIndex + 1);
-        });
-        
-        // Keyboard navigation
-        $(document).on('keydown', function(e) {
-            if ($('#hostaway-lightbox').is(':visible')) {
-                if (e.key === 'ArrowLeft') {
-                    showLightbox(currentImageIndex - 1);
-                } else if (e.key === 'ArrowRight') {
-                    showLightbox(currentImageIndex + 1);
-                } else if (e.key === 'Escape') {
-                    $('#hostaway-lightbox').fadeOut(300);
+    // Initialize Fancybox v6 for gallery
+    if (typeof Fancybox !== 'undefined') {
+        Fancybox.bind('[data-fancybox="property-gallery"]', {
+            Carousel: {
+                transition: 'fade',
+                friction: 0.88
+            },
+            Thumbs: {
+                autoStart: true
+            },
+            Toolbar: {
+                display: {
+                    left: ['infobar'],
+                    middle: [],
+                    right: ['slideshow', 'thumbs', 'download', 'close']
                 }
             }
         });
+
+        // Ensure clicking any image opens the gallery (not just the overlay link)
+        $(document).on('click', '.hostaway-gallery-large img, .hostaway-gallery-thumbs img', function(e) {
+            const $a = $(this).closest('a[data-fancybox="property-gallery"]');
+            if ($a.length) {
+                e.preventDefault();
+                $a.trigger('click');
+            }
+        });
     }
+    
+    // Fancybox handles all lightbox functionality
     
     // Initialize booking form date pickers
     function initializeBookingDatePickers() {
@@ -175,8 +113,45 @@ jQuery(document).ready(function($) {
         }
     }
     
+    // Populate booking form from URL parameters
+    function populateBookingFormFromURL() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const checkin = urlParams.get('checkin');
+        const checkout = urlParams.get('checkout');
+        const guests = urlParams.get('guests');
+        
+        if (checkin && $('#booking_checkin').length) {
+            $('#booking_checkin').val(checkin);
+        }
+        
+        if (checkout && $('#booking_checkout').length) {
+            $('#booking_checkout').val(checkout);
+        }
+        
+        if (guests && $('#booking_guests').length) {
+            $('#booking_guests').val(guests);
+        }
+        
+        // Trigger price calculation if dates are present
+        if (checkin && checkout) {
+            calculatePrice();
+        }
+        
+        // Scroll to booking form if dates provided
+        if (checkin || checkout) {
+            setTimeout(function() {
+                $('html, body').animate({
+                    scrollTop: $('#hostaway-booking-sidebar').offset().top - 100
+                }, 500);
+            }, 500);
+        }
+    }
+    
     // Initialize after page load
-    setTimeout(initializeBookingDatePickers, 300);
+    setTimeout(function() {
+        initializeBookingDatePickers();
+        populateBookingFormFromURL();
+    }, 300);
     
     // Also initialize when availability calendar loads (in case it loads later)
     $(document).on('availabilityCalendarLoaded', function() {
@@ -185,11 +160,13 @@ jQuery(document).ready(function($) {
         }
     });
     
-    // Guests selector
-    $('.hostaway-booking-form .hostaway-guests-btn').on('click', function() {
+    // Guests selector (ensure single binding)
+    $('.hostaway-booking-form .hostaway-guests-btn').off('click').on('click', function(e) {
+        e.preventDefault();
         const action = $(this).data('action');
         const input = $('#booking_guests');
-        let current = parseInt(input.val()) || 1;
+        let current = parseInt(input.val(), 10);
+        if (isNaN(current)) current = 1;
         
         if (action === 'plus' && current < 20) {
             current++;
@@ -328,8 +305,14 @@ jQuery(document).ready(function($) {
                     $('#hostaway-booking-message').text(response.data.message || 'Error adding to cart').show();
                 }
             },
-            error: function() {
-                $('#hostaway-booking-message').text('Error processing booking').show();
+            error: function(xhr, status, error) {
+                console.error('Booking AJAX error:', error);
+                console.error('Response:', xhr.responseText);
+                let errorMsg = 'Error processing booking';
+                if (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
+                    errorMsg = xhr.responseJSON.data.message;
+                }
+                $('#hostaway-booking-message').text(errorMsg).show();
             }
         });
     });
@@ -388,9 +371,9 @@ jQuery(document).ready(function($) {
         calendarContainer.html('<p>Calendar will be loaded here. Fetch availability data from API and render dates with pricing.</p>');
     }
     
-    // Initialize single property map
+    // Initialize single property map with Leaflet
     function initializeSinglePropertyMap() {
-        if (typeof google === 'undefined' || typeof hostawayMapData === 'undefined') {
+        if (typeof L === 'undefined' || typeof hostawayMapData === 'undefined') {
             return;
         }
         
@@ -399,44 +382,46 @@ jQuery(document).ready(function($) {
             return;
         }
         
-        const map = new google.maps.Map(mapContainer[0], {
-            zoom: 15,
-            center: { lat: hostawayMapData.lat, lng: hostawayMapData.lng }
-        });
+        // Initialize Leaflet map
+        const map = L.map(mapContainer[0]).setView([hostawayMapData.lat, hostawayMapData.lng], 15);
         
-        // Create custom marker with image
-        const markerIcon = hostawayMapData.image ? {
-            url: hostawayMapData.image,
-            scaledSize: new google.maps.Size(50, 50),
-            origin: new google.maps.Point(0, 0),
-            anchor: new google.maps.Point(25, 50)
-        } : null;
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
         
-        const marker = new google.maps.Marker({
-            position: { lat: hostawayMapData.lat, lng: hostawayMapData.lng },
-            map: map,
-            title: hostawayMapData.title,
-            icon: markerIcon
-        });
+            // Get custom map icon from settings
+            const customMapIcon = typeof hostawayData !== 'undefined' && hostawayData.customMapIcon ? hostawayData.customMapIcon : '';
+            
+            // Create custom marker icon
+            let iconUrl = hostawayMapData.image;
+            if (customMapIcon) {
+                iconUrl = customMapIcon;
+            } else if (!iconUrl) {
+                iconUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png';
+            }
+            
+            let markerIcon = L.icon({
+                iconUrl: iconUrl,
+                iconSize: customMapIcon ? [50, 50] : [50, 50],
+                iconAnchor: customMapIcon ? [25, 50] : [25, 50],
+                popupAnchor: [0, -50]
+            });
         
-        // Custom info window with image and details
-        let infoContent = '<div class="hostaway-map-info-window">';
+        // Create marker with popup
+        let popupContent = '<div class="hostaway-map-popup">';
         if (hostawayMapData.image) {
-            infoContent += '<img src="' + hostawayMapData.image + '" alt="' + hostawayMapData.title + '" style="width: 200px; height: 120px; object-fit: cover; border-radius: 4px; margin-bottom: 10px;">';
+            popupContent += '<img src="' + hostawayMapData.image + '" alt="' + hostawayMapData.title + '" style="width: 200px; height: 120px; object-fit: cover; border-radius: 4px; margin-bottom: 10px;">';
         }
-        infoContent += '<div><strong>' + hostawayMapData.title + '</strong><br>' + hostawayMapData.address + '</div>';
-        infoContent += '</div>';
+        popupContent += '<div><strong>' + hostawayMapData.title + '</strong></div>';
+        popupContent += '</div>';
         
-        const infoWindow = new google.maps.InfoWindow({
-            content: infoContent
-        });
+        const marker = L.marker([hostawayMapData.lat, hostawayMapData.lng], {
+            icon: markerIcon
+        }).addTo(map);
         
-        marker.addListener('click', function() {
-            infoWindow.open(map, marker);
-        });
-        
-        // Auto-open info window
-        infoWindow.open(map, marker);
+        marker.bindPopup(popupContent).openPopup();
         
         window.singlePropertyMap = map;
     }

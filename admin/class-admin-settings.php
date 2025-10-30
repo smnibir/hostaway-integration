@@ -50,7 +50,9 @@ class Hostaway_Admin_Settings {
         register_setting('hostaway_settings', 'hostaway_access_token');
         register_setting('hostaway_settings', 'hostaway_token_expiry');
         register_setting('hostaway_settings', 'hostaway_google_maps_api_key');
+        register_setting('hostaway_settings', 'hostaway_custom_map_icon');
         register_setting('hostaway_settings', 'hostaway_amenities_display');
+        register_setting('hostaway_settings', 'hostaway_sync_interval');
     }
     
     /**
@@ -133,12 +135,35 @@ class Hostaway_Admin_Settings {
         // Handle Google Maps API Key save
         if (isset($_POST['submit']) && check_admin_referer('hostaway_settings')) {
             $google_maps_key = isset($_POST['hostaway_google_maps_api_key']) ? sanitize_text_field($_POST['hostaway_google_maps_api_key']) : '';
+            $custom_map_icon = isset($_POST['hostaway_custom_map_icon']) ? esc_url_raw($_POST['hostaway_custom_map_icon']) : '';
+            
             update_option('hostaway_google_maps_api_key', $google_maps_key);
+            update_option('hostaway_custom_map_icon', $custom_map_icon);
             
             add_settings_error(
                 'hostaway_settings',
                 'settings_saved',
                 __('Settings saved.', 'hostaway-integration'),
+                'success'
+            );
+        }
+        
+        // Handle Sync Settings save
+        if (isset($_POST['save_sync_settings']) && check_admin_referer('hostaway_settings')) {
+            $sync_interval = isset($_POST['hostaway_sync_interval']) ? intval($_POST['hostaway_sync_interval']) : 24;
+            update_option('hostaway_sync_interval', $sync_interval);
+            
+            // Clear existing schedule
+            wp_clear_scheduled_hook('hostaway_daily_sync');
+            
+            // Create single event that reschedules itself
+            $next_time = time() + ($sync_interval * HOUR_IN_SECONDS);
+            wp_schedule_single_event($next_time, 'hostaway_daily_sync');
+            
+            add_settings_error(
+                'hostaway_settings',
+                'sync_settings_saved',
+                __('Sync settings saved. New interval: ' . $sync_interval . ' hours', 'hostaway-integration'),
                 'success'
             );
         }
@@ -185,10 +210,23 @@ class Hostaway_Admin_Settings {
             wp_send_json_error();
         }
         
-        $amenity_ids = isset($_POST['amenity_ids']) ? array_map('intval', $_POST['amenity_ids']) : array();
+        // Handle both amenity_ids (old) and amenity_names (new)
+        $amenity_names = array();
+        
+        if (isset($_POST['amenity_names']) && is_array($_POST['amenity_names'])) {
+            $amenity_names = array_map('sanitize_text_field', $_POST['amenity_names']);
+        } elseif (isset($_POST['amenity_ids']) && is_array($_POST['amenity_ids'])) {
+            // Legacy: convert IDs to names
+            foreach ($_POST['amenity_ids'] as $id) {
+                $term = get_term(intval($id), 'amenity');
+                if ($term && !is_wp_error($term)) {
+                    $amenity_names[] = $term->name;
+                }
+            }
+        }
         
         $amenities_manager = new Hostaway_Amenities_Manager();
-        $amenities_manager->update_display_amenities($amenity_ids);
+        $amenities_manager->update_display_amenities($amenity_names);
         
         wp_send_json_success();
     }

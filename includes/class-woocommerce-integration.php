@@ -73,7 +73,13 @@ class Hostaway_WooCommerce_Integration {
      * AJAX handler to add booking to cart
      */
     public function ajax_add_to_cart() {
-        check_ajax_referer('hostaway_nonce', 'nonce');
+        error_log('AJAX Add to Cart - Received POST data: ' . print_r($_POST, true));
+        
+        // Check nonce
+        if (!check_ajax_referer('hostaway_nonce', 'nonce', false)) {
+            error_log('AJAX Add to Cart - Nonce verification failed');
+            wp_send_json_error(array('message' => __('Security check failed. Please refresh the page.', 'hostaway-integration')));
+        }
         
         $listing_id = isset($_POST['listing_id']) ? intval($_POST['listing_id']) : 0;
         $checkin = isset($_POST['checkin']) ? sanitize_text_field($_POST['checkin']) : '';
@@ -81,7 +87,10 @@ class Hostaway_WooCommerce_Integration {
         $guests = isset($_POST['guests']) ? intval($_POST['guests']) : 1;
         $additional_fees = isset($_POST['additional_fees']) ? $_POST['additional_fees'] : array();
         
+        error_log('AJAX Add to Cart - Listing ID: ' . $listing_id . ', Checkin: ' . $checkin . ', Checkout: ' . $checkout . ', Guests: ' . $guests);
+        
         if (empty($listing_id) || empty($checkin) || empty($checkout)) {
+            error_log('AJAX Add to Cart - Missing required fields');
             wp_send_json_error(array('message' => __('Please fill all required fields', 'hostaway-integration')));
         }
         
@@ -100,6 +109,8 @@ class Hostaway_WooCommerce_Integration {
         $property = $property_posts[0];
         
         // Get price details
+        error_log('AJAX Add to Cart - Getting price for listing: ' . $listing_id . ', dates: ' . $checkin . ' to ' . $checkout . ', guests: ' . $guests);
+        
         $price_details = $this->api_handler->get_listing_price_details(
             $listing_id,
             $checkin,
@@ -107,12 +118,19 @@ class Hostaway_WooCommerce_Integration {
             $guests
         );
         
-        if (is_wp_error($price_details) || !isset($price_details['result'])) {
+        if (is_wp_error($price_details)) {
+            error_log('AJAX Add to Cart - Price calculation error: ' . $price_details->get_error_message());
+            wp_send_json_error(array('message' => __('Unable to calculate price', 'hostaway-integration')));
+        }
+        
+        if (!isset($price_details['result'])) {
+            error_log('AJAX Add to Cart - No result in price details: ' . print_r($price_details, true));
             wp_send_json_error(array('message' => __('Unable to calculate price', 'hostaway-integration')));
         }
         
         $price_data = $price_details['result'];
         $total_price = isset($price_data['totalPrice']) ? floatval($price_data['totalPrice']) : 0;
+        error_log('AJAX Add to Cart - Base total price: ' . $total_price);
         
         // Add additional fees
         $cleaning_fee = floatval(get_post_meta($property->ID, '_hostaway_cleaning_fee', true));
@@ -137,6 +155,18 @@ class Hostaway_WooCommerce_Integration {
             wp_send_json_error(array('message' => $product_id->get_error_message()));
         }
         
+        // Initialize WooCommerce cart if needed
+        if (!class_exists('WooCommerce') || !function_exists('WC')) {
+            wp_send_json_error(array('message' => __('WooCommerce is not active', 'hostaway-integration')));
+        }
+        
+        // Ensure cart is initialized
+        if (!WC()->cart) {
+            WC()->cart = new WC_Cart();
+        }
+        
+        error_log('AJAX Add to Cart - Product ID: ' . $product_id . ', Total Price: ' . $total_price);
+        
         // Add to cart
         WC()->cart->empty_cart();
         $cart_item_key = WC()->cart->add_to_cart($product_id, 1, 0, array(), array(
@@ -149,6 +179,8 @@ class Hostaway_WooCommerce_Integration {
             'hostaway_additional_fees' => $additional_fees,
             'hostaway_total_price' => $total_price,
         ));
+        
+        error_log('AJAX Add to Cart - Cart item key: ' . ($cart_item_key ? $cart_item_key : 'FAILED'));
         
         if ($cart_item_key) {
             wp_send_json_success(array(

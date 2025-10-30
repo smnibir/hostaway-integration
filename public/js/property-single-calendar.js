@@ -49,6 +49,7 @@ jQuery(document).ready(function($) {
     
     // Load two months side by side
     function loadTwoMonths() {
+        // Always clear the grid first
         $('#availability-calendar-grid').empty();
         
         const month1 = currentDisplayMonth;
@@ -58,14 +59,39 @@ jQuery(document).ready(function($) {
         const year2 = month2 > 11 ? currentDisplayYear + 1 : currentDisplayYear;
         const month2Adjusted = month2 > 11 ? 0 : month2;
         
-        // Load both months
-        loadSingleMonth(year1, month1, false);
-        loadSingleMonth(year2, month2Adjusted, false);
+        // Reset the loaded months array to prevent duplicates
+        hostawayAvailabilityData.loadedMonths = [];
+        
+        // Load both months sequentially
+        let monthsLoaded = 0;
+        
+        function tryAddMonth() {
+            if (monthsLoaded >= 2) {
+                return; // Stop after 2 months
+            }
+        }
+        
+        // Load month 1
+        loadSingleMonth(year1, month1, false, function() {
+            monthsLoaded++;
+            // Load month 2 after month 1 is done
+            if (monthsLoaded === 1) {
+                loadSingleMonth(year2, month2Adjusted, false, function() {
+                    monthsLoaded++;
+                });
+            }
+        });
     }
     
     // Load single month calendar
-    function loadSingleMonth(year, month, showLoading = true) {
+    function loadSingleMonth(year, month, showLoading = true, callback = null) {
         const monthKey = year + '-' + month;
+        
+        // Check if already loaded
+        if (hostawayAvailabilityData.loadedMonths.indexOf(monthKey) !== -1) {
+            if (callback) callback();
+            return;
+        }
         
         if (showLoading) {
             $('#calendar-loading').show();
@@ -98,12 +124,15 @@ jQuery(document).ready(function($) {
                 } else {
                     console.error('Failed to load availability');
                 }
+                
+                if (callback) callback();
             },
             error: function(xhr, status, error) {
                 if (showLoading) {
                     $('#calendar-loading').hide();
                 }
                 console.error('Error loading availability:', error);
+                if (callback) callback();
             }
         });
     }

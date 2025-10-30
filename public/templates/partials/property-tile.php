@@ -8,18 +8,25 @@ if (!defined('ABSPATH')) {
 }
 ?>
 
-<div class="hostaway-property-tile" data-listing-id="<?php echo esc_attr($property['listing_id']); ?>"
+<div class="hostaway-property-tile" 
+     data-listing-id="<?php echo esc_attr($property['listing_id']); ?>"
      data-lat="<?php echo esc_attr($property['lat']); ?>" 
-     data-lng="<?php echo esc_attr($property['lng']); ?>">
+     data-lng="<?php echo esc_attr($property['lng']); ?>"
+     data-image="<?php echo esc_attr($property['featured_image']); ?>">
     
-    <a href="<?php echo esc_url($property['permalink']); ?>" class="hostaway-property-link">
+    <a href="<?php echo esc_url($property['permalink']); ?><?php echo !empty($property['search_params']) ? '?' . esc_attr($property['search_params']) : ''; ?>" 
+       class="hostaway-property-link">
         
         <!-- Image Slider -->
         <div class="hostaway-property-images">
-            <?php if (!empty($property['images']) && is_array($property['images'])): ?>
+            <?php 
+            if (!empty($property['images']) && is_array($property['images'])): 
+                // ✅ Limit to first 4 images only
+                $images = array_slice($property['images'], 0, 4);
+            ?>
                 <div class="swiper hostaway-property-swiper">
                     <div class="swiper-wrapper">
-                        <?php foreach ($property['images'] as $image): ?>
+                        <?php foreach ($images as $image): ?>
                             <div class="swiper-slide">
                                 <img src="<?php echo esc_url($image['url'] ?? ''); ?>" 
                                      alt="<?php echo esc_attr($property['title']); ?>" />
@@ -38,9 +45,25 @@ if (!defined('ABSPATH')) {
             <?php endif; ?>
             
             <!-- Price Overlay -->
-            <?php if (!empty($property['price_label'])): ?>
-                <div class="hostaway-property-price">
+            <?php
+            // Debug output
+            error_log('Property tile price data: ' . print_r($property, true));
+            
+            if (!empty($property['price_label'])): 
+            ?>
+                <div class="hostaway-property-price" data-listing-id="<?php echo esc_attr($property['listing_id']); ?>">
                     <?php echo esc_html($property['price_label']); ?>
+                </div>
+            <?php 
+            elseif (!empty($property['price']) && floatval($property['price']) > 0): 
+            ?>
+                <div class="hostaway-property-price" data-listing-id="<?php echo esc_attr($property['listing_id']); ?>">
+                    £<?php echo esc_html(number_format(floatval($property['price']), 2)); ?> /Night
+                </div>
+            <?php else: ?>
+                <!-- Debug: No price data available -->
+                <div class="hostaway-property-price" style="background: rgba(255, 0, 0, 0.9);">
+                    Price: N/A
                 </div>
             <?php endif; ?>
         </div>
@@ -52,7 +75,7 @@ if (!defined('ABSPATH')) {
             <div class="hostaway-property-location">
                 <i class="fas fa-map-marker-alt"></i>
                 <?php 
-                $location_parts = array_filter(array($property['city'], $property['country']));
+                $location_parts = array_filter(array($property['city'] ?? '', $property['country'] ?? ''));
                 echo esc_html(implode(', ', $location_parts));
                 ?>
             </div>

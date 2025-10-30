@@ -49,4 +49,23 @@ jQuery(document).ready(function($) {
         input.val(current);
     });
     
+    // Submit form via AJAX instead of full page reload
+    $('.hostaway-search-form').on('submit', function(e) {
+        const form = $(this);
+        const location = $('#hostaway_location').val();
+        const checkin = $('#hostaway_checkin').val();
+        const checkout = $('#hostaway_checkout').val();
+        const guests = $('#hostaway_guests').val();
+        
+        // Update URL with search parameters
+        const searchParams = new URLSearchParams();
+        if (location && location !== 'all') searchParams.set('location', location);
+        if (checkin) searchParams.set('checkin', checkin);
+        if (checkout) searchParams.set('checkout', checkout);
+        if (guests) searchParams.set('guests', guests);
+        
+        // Reload page with new parameters (this will trigger PHP to recalculate prices)
+        window.location.search = searchParams.toString();
+    });
+    
 });

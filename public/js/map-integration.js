@@ -31,8 +31,7 @@ jQuery(document).ready(function($) {
         createInfoWindow: function(property) {
             return '<div class="hostaway-map-info-window">' +
                 '<h4>' + property.title + '</h4>' +
-                '<p>' + property.city + ', ' + property.country + '</p>' +
-                '<p><strong>' + property.price_label + '</strong></p>' +
+                '<p><strong>' + property.price + '</strong></p>' +
                 '<a href="' + property.permalink + '">View Details</a>' +
                 '</div>';
         },
